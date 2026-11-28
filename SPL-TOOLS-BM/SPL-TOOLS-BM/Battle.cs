@@ -7,11 +7,12 @@ namespace SPL_TOOLS_BM
     internal class Battle
     {
 
-        string? TypeBattle;
-        DateTime? DateBattle;
-        string? id;
-        string? Player1;
-        string? Player2;
+        public string? TypeBattle;
+        public DateTime? DateBattle;
+        public string? id;
+        public string? Player1;
+        public string? Player2;
+        public  string FileName = "error.txt"; 
 
     }
 }

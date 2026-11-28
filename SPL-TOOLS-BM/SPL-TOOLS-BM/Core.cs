@@ -147,16 +147,16 @@
                     JsonNode? battle = battles[i];
                     if (battle == null) continue;
                     ExtractData(battle);
-                    StoryContent = battles[i].ToString () ;
+                    StoryContent = StoryContent + battles[i].ToString () ;
 
-                    WriteStory("20261125100000", StoryContent );
+                    WriteStory( CurrentBattle.FileName , StoryContent );
                 }  // end for
             } // end method
 
-            public void WriteStory(string Battledate, string StoryContent)
+            public void WriteStory(string FileName , string StoryContent)
             {
             
-                string StoryFile = OutputFolder + Player +  Battledate +".story.txt";
+                string StoryFile = OutputFolder + FileName  ;
                 File.WriteAllText(StoryFile , StoryContent); 
 
             } // end method
