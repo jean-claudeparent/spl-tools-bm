@@ -18,7 +18,7 @@
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
             public string OutputFolder = @"c:\devcenter\data\spl-tools-bm\";
             public string Player = "";
-            Battle CurrentBattle = new Battle();
+            public  Battle CurrentBattle = new Battle();
 
         
 
@@ -32,7 +32,7 @@
 
 
 
-                            }
+                            } // end if
                     long timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                     string message = $"{hiveAccount}{timestamp}";
 
@@ -65,22 +65,22 @@
                         if (doc.RootElement.TryGetProperty("token", out JsonElement tokenElement))
                         {
                             return tokenElement.GetString();
-                        }
+                        } // end if
                         throw new Exception("s01 Connection was successfull but the token has a problem : json=" +  JsonSerializer.Serialize(doc));
-                    }
-                }
+                    } // end using
+                } // end try
                 catch (Exception ex)
                 {
                  
                     throw new Exception("s02 Error while getting the token : " + ex.Message );
 
-                }
-            }
+                } // end catch
+            }  // end method
 
             public string GetToken(string hiveAccount, string postingKey)
             {
                 return GetTokenAsync(hiveAccount, postingKey).GetAwaiter().GetResult();
-            }
+            }  // end method
             public async Task<string> GetBattlesAsync(string Token, string Player)
             {
                 try
@@ -88,12 +88,12 @@
                     if (string.IsNullOrWhiteSpace(Player))
                     {
                         throw new ArgumentException("Player name cannot be null or empty.");
-                    }
+                    }  // end if
 
                     if (!Directory.Exists(OutputFolder))
                     {
                         Directory.CreateDirectory(OutputFolder);
-                    }
+                    }  // end if
 
                     // Build the request URL with player, username, and authentication token
                     string url = $"{SplinterlandsApiBase}/battle/history?player={Uri.EscapeDataString(Player)}";
@@ -137,6 +137,7 @@
 
             public void ProcessBattles(string BattleHistory)
             {
+
                 string StoryContent =  "not yet implemented";
                 JsonNode root = JsonNode.Parse(BattleHistory)!;
                 JsonArray battles = root["battles"]!.AsArray();
@@ -147,16 +148,16 @@
                     JsonNode? battle = battles[i];
                     if (battle == null) continue;
                     ExtractData(battle);
-                    StoryContent = StoryContent + battles[i].ToString () ;
+                    CurrentBattle.StoryContent    =CurrentBattle.StoryContent  + "\n json of the battle " + battles[i].ToString () ;
 
-                    WriteStory( CurrentBattle.FileName , StoryContent );
+                    WriteStory( CurrentBattle.FileName ,CurrentBattle.StoryContent   );
                 }  // end for
             } // end method
 
             public void WriteStory(string FileName , string StoryContent)
             {
             
-                string StoryFile = OutputFolder + FileName  ;
+                string StoryFile = OutputFolder + CurrentBattle.FileName  ;
                 File.WriteAllText(StoryFile , StoryContent); 
 
             } // end method
@@ -164,8 +165,34 @@
 
             public void ExtractData(JsonNode BattleNode)
             {
+            JsonNode? leaderboardNode = BattleNode["leaderboard"];
+            switch (leaderboardNode.ToString ())
+                {
+                case "0":
+                    CurrentBattle.TypeBattle = "Wild";
+                    break;
 
-        }
-    } // end method 
-          // end class
-    }  // end namespace
+                case "1":
+                    CurrentBattle.TypeBattle = "Modern";
+                    break;
+                case "2":
+                    CurrentBattle.TypeBattle = "Survival";
+                    break;
+                case "3":
+                    CurrentBattle.TypeBattle = "Frontier";
+                    break;
+
+
+
+                default:
+                    CurrentBattle.TypeBattle = "Unknown";
+                    break;
+
+                   
+        } // end switch
+
+            // keep the construction of the filename last in the method
+            CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle+ ".story.txt"  ;
+    } //  end method 
+    }         // end class
+}  // end namespace

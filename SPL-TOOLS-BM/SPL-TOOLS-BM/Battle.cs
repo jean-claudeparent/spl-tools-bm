@@ -4,7 +4,7 @@ using System.Text;
 
 namespace SPL_TOOLS_BM
 {
-    internal class Battle
+    public  class Battle
     {
 
         public string? TypeBattle;
@@ -12,7 +12,8 @@ namespace SPL_TOOLS_BM
         public string? id;
         public string? Player1;
         public string? Player2;
-        public  string FileName = "error.txt"; 
-
+        public  string FileName = "error.txt";
+        public string StoryContent = "";
+        public string DebugInfo = "";
     }
 }
