@@ -16,9 +16,11 @@
         {
             private static readonly HttpClient _httpClient = new HttpClient();
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
+        private const string  SPLUIbase = "https://splinterlands.com/battle/";
             public string OutputFolder = @"c:\devcenter\data\spl-tools-bm\";
             public string Player = "";
             public  Battle CurrentBattle = new Battle();
+        public  string LogBM =   "";
 
         
 
@@ -26,7 +28,7 @@
             {
                 try
                 {
-                    if ((postingKey.Length  == 51) && (postingKey [0] == '5'))                    {
+                                    if ((postingKey.Length  == 51) && (postingKey [0] == '5'))                    {
                         // the key is not compressed, compress it
                         postingKey  = HiveKeyConverter.CompressHiveWif(postingKey );
 
@@ -64,13 +66,16 @@
                     {
                         if (doc.RootElement.TryGetProperty("token", out JsonElement tokenElement))
                         {
+                        Logging("The token has been received");
                             return tokenElement.GetString();
                         } // end if
+                    Logging("s01 Connection was successfull but the token has a problem : json=" + JsonSerializer.Serialize(doc));
                         throw new Exception("s01 Connection was successfull but the token has a problem : json=" +  JsonSerializer.Serialize(doc));
                     } // end using
                 } // end try
                 catch (Exception ex)
                 {
+                Logging("s02 Error while getting the token : " + ex.Message);
                  
                     throw new Exception("s02 Error while getting the token : " + ex.Message );
 
@@ -118,6 +123,7 @@
                 }
                 catch (Exception ex)
                 {
+                Logging($"s03 Error while getting battles for {Player}: {ex.Message}");
                     throw new Exception($"s03 Error while getting battles for {Player}: {ex.Message}");
                 }
             }
@@ -138,17 +144,21 @@
             public void ProcessBattles(string BattleHistory)
             {
 
-                string StoryContent =  "not yet implemented";
+
                 JsonNode root = JsonNode.Parse(BattleHistory)!;
                 JsonArray battles = root["battles"]!.AsArray();
+            Logging("Number of battles from splinterlands: " + battles.Count.ToString ());
 
                 for (int i = 0; i < battles.Count; i++)
                 {
                     CurrentBattle = new Battle() ;
-                    JsonNode? battle = battles[i];
-                    if (battle == null) continue;
-                    ExtractData(battle);
-                    CurrentBattle.StoryContent    =CurrentBattle.StoryContent  + "\n json of the battle " + battles[i].ToString () ;
+                    JsonNode? battleToProcess = battles[i];
+                    if (battleToProcess == null) continue;
+                    ExtractData(battleToProcess);
+                if (CurrentBattle.TypeBattle == "Wild") continue;
+                TellStory(battleToProcess);
+
+                    CurrentBattle.StoryContent    =CurrentBattle.StoryContent  + "\n json of the battle \n " + battleToProcess.ToString () ;
 
                     WriteStory( CurrentBattle.FileName ,CurrentBattle.StoryContent   );
                 }  // end for
@@ -182,6 +192,10 @@
                     CurrentBattle.TypeBattle = "Frontier";
                     break;
 
+                case "4":
+                    CurrentBattle.TypeBattle = "Wild";
+                    break;
+
 
 
                 default:
@@ -190,9 +204,22 @@
 
                    
         } // end switch
-
+            CurrentBattle.id   = BattleNode["battle_queue_id_1"].ToString (); 
             // keep the construction of the filename last in the method
-            CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle+ ".story.txt"  ;
-    } //  end method 
-    }         // end class
+            CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.id +   ".story.txt"  ;
+    } //  end method
+       
+
+        public void TellStory(JsonNode BattleNode)
+        {
+            CurrentBattle.StoryContent = SPLUIbase + CurrentBattle.id; 
+
+        } //  end method
+
+        public void Logging(string Message)
+        {
+            LogBM = LogBM + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + Message + "\n";
+        } //  end method
+
+}         // end class
 }  // end namespace

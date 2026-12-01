@@ -8,4 +8,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SPL-TOOLS-BM\SPL-TOOLS-BM.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,1 +1,34 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using SPL_TOOLS_BM;
+
+
+
+Console.WriteLine("Beginning the program");
+SPL_TOOLS_BM.Core myCORE = new Core() ;
+try
+    {
+    
+    myCORE.OutputFolder = myCORE.OutputFolder + @"prod\";
+    if (!Directory.Exists(myCORE.OutputFolder))
+
+        Directory.CreateDirectory(myCORE.OutputFolder  );         
+    string  PlayerToExtract = "blindmage";
+
+    string Token =  myCORE.GetToken(
+        File.ReadAllText (@"C:\devcenter\secrets\extract-accoubnt.txt"),
+       File.ReadAllText (@"C:\devcenter\secrets\extract-posting-key.txt")   );
+
+    String BattleHistory = await myCORE.GetBattlesAsync(Token, PlayerToExtract );
+    myCORE.ProcessBattles(BattleHistory); 
+    
+
+
+
+
+}
+catch (Exception ex)
+{
+    Console.WriteLine(ex.Message ); 
+}
+Console.WriteLine(myCORE.LogBM   ); 
+
+Console.WriteLine  ("Finishing the program");
