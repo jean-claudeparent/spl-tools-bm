@@ -8,7 +8,7 @@ namespace SPL_TOOLS_BM
     {
 
         public string? TypeBattle;
-        public DateTime? DateBattle;
+        public DateTime DateBattle = DateTime.Now  ;
         public string? id;
         public string? Player1;
         public string? Player2;

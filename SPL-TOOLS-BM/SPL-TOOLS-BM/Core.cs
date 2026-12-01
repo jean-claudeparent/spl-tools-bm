@@ -204,9 +204,11 @@
 
                    
         } // end switch
-            CurrentBattle.id   = BattleNode["battle_queue_id_1"].ToString (); 
+            CurrentBattle.id   = BattleNode["battle_queue_id_1"].ToString ();
+            CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
             // keep the construction of the filename last in the method
-            CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.id +   ".story.txt"  ;
+            CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
+                + CurrentBattle.id +   ".story.txt"  ;
     } //  end method
        
 
