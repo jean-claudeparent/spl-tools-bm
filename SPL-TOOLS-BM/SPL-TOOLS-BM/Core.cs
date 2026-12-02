@@ -155,6 +155,7 @@
                     JsonNode? battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
                     ExtractData(battleToProcess);
+                HeaderStory();
                 if (CurrentBattle.TypeBattle == "Wild") continue;
                 TellStory(battleToProcess);
 
@@ -214,7 +215,7 @@
 
         public void TellStory(JsonNode BattleNode)
         {
-            CurrentBattle.StoryContent = SPLUIbase + CurrentBattle.id; 
+
 
         } //  end method
 
@@ -223,5 +224,22 @@
             LogBM = LogBM + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + Message + "\n";
         } //  end method
 
-}         // end class
+
+        private void InitStory()
+        {
+            CurrentBattle.StoryContent = ""; 
+        }
+
+
+        public  void AddStory(string  Text)
+        {
+            CurrentBattle.StoryContent = CurrentBattle.StoryContent  + Text  + "\n";
+        }
+
+        public  void HeaderStory()
+        {
+            AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and" + CurrentBattle.Player2 + "."); 
+        }
+
+    }         // end class
 }  // end namespace
