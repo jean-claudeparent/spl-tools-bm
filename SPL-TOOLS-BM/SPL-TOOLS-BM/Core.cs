@@ -176,36 +176,26 @@
 
             public void ExtractData(JsonNode BattleNode)
             {
-            JsonNode? leaderboardNode = BattleNode["leaderboard"];
-            switch (leaderboardNode.ToString ())
+
+            string Matchtype = BattleNode["match_type"].ToString ()   ;
+                                    string Leaderboard = BattleNode["leaderboard"].ToString () ;
+
+
+                                   switch (Matchtype)
                 {
-                case "0":
-                    CurrentBattle.TypeBattle = "Wild";
+                    case "Tournament":
+                        CurrentBattle.TypeBattle = TypeTourniment(Leaderboard, Matchtype);
+                        break;
+                case "Ranked":
+                    CurrentBattle.TypeBattle = TypeRanked(Leaderboard);
                     break;
-
-                case "1":
-                    CurrentBattle.TypeBattle = "Modern";
-                    break;
-                case "2":
-                    CurrentBattle.TypeBattle = "Survival";
-                    break;
-                case "3":
-                    CurrentBattle.TypeBattle = "Frontier";
-                    break;
-
-                case "4":
-                    CurrentBattle.TypeBattle = "Wild";
-                    break;
-
-
 
                 default:
-                    CurrentBattle.TypeBattle = "Unknown";
+                    CurrentBattle.TypeBattle = Matchtype;
                     break;
+            } // end switch
 
-                   
-        } // end switch
-            CurrentBattle.id   = BattleNode["battle_queue_id_1"].ToString ();
+            CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
             // keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
@@ -239,7 +229,53 @@
         public  void HeaderStory()
         {
             AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and" + CurrentBattle.Player2 + "."); 
-        }
 
-    }         // end class
+    }// end method
+    
+    public string TypeRanked(string  Leaderboard)
+        {
+            switch (Leaderboard)
+            {
+                case "0":
+                    return  "Wild";
+                    break;
+
+                case "1":
+                    return  "Modern";
+                    break;
+                case "2":
+                    return  "Survival";
+                    break;
+                case "3":
+                    return  "Frontier";
+                    break;
+
+                case "4":
+                    return  "Wild";
+                    break;
+
+                default:
+                    return  "Unknown " + Leaderboard ;
+                    break;
+
+
+            } // end switch
+
+        } // end method
+
+        public string TypeTourniment(string Leaderboard, string theTourniment)
+        {
+
+            if (Leaderboard == "3")
+            {
+                return "Guild Browl";
+            }
+            else
+            {
+                return theTourniment + " " + Leaderboard;
+            }
+        }  // end method
+
+
+    }    // end class
 }  // end namespace
