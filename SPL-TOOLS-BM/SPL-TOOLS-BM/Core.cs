@@ -197,6 +197,10 @@
 
             CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
+
+            CurrentBattle.Player1 = Player ;
+            CurrentBattle.Player2 = "{{player2}}"; 
+            
             // keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
                 + CurrentBattle.id +   ".story.txt"  ;
@@ -228,7 +232,11 @@
 
         public  void HeaderStory()
         {
-            AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and" + CurrentBattle.Player2 + "."); 
+            AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and" + CurrentBattle.Player2 + ".");
+            AddStory("The battle was faught on "
+                + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
+                + ".");
+
 
     }// end method
     

@@ -1,4 +1,5 @@
 ﻿using SPL_TOOLS_BM;
+using System.Transactions;
 
 
 
@@ -11,13 +12,14 @@ try
     if (!Directory.Exists(myCORE.OutputFolder))
 
         Directory.CreateDirectory(myCORE.OutputFolder  );         
-    string  PlayerToExtract = "blindmage";
+      
+    myCORE.Player = "blindmage"; 
 
     string Token =  myCORE.GetToken(
         File.ReadAllText (@"C:\devcenter\secrets\extract-accoubnt.txt"),
        File.ReadAllText (@"C:\devcenter\secrets\extract-posting-key.txt")   );
 
-    String BattleHistory = await myCORE.GetBattlesAsync(Token, PlayerToExtract );
+    String BattleHistory = await myCORE.GetBattlesAsync(Token, myCORE.Player  );
     myCORE.ProcessBattles(BattleHistory); 
     
 
