@@ -16,10 +16,13 @@
         {
             private static readonly HttpClient _httpClient = new HttpClient();
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
+        private const string TagPlayer2 = "{{player2}}";
+
+
         private const string  SPLUIbase = "https://splinterlands.com/battle/";
-            public string OutputFolder = @"c:\devcenter\data\spl-tools-bm\";
-            public string Player = "";
-            public  Battle CurrentBattle = new Battle();
+        public string OutputFolder = @"c:\devcenter\data\spl-tools-bm\";
+        public string Player = "";
+        private   Battle CurrentBattle = new Battle();
         public  string LogBM =   "";
 
         
@@ -155,9 +158,12 @@
                     JsonNode? battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
                     ExtractData(battleToProcess);
-                HeaderStory();
+                
                 if (CurrentBattle.TypeBattle == "Wild") continue;
+                HeaderStory();
                 TellStory(battleToProcess);
+                FooterStory();
+                PostProcessStory();
 
                     CurrentBattle.StoryContent    =CurrentBattle.StoryContent  + "\n json of the battle \n " + battleToProcess.ToString () ;
 
@@ -199,7 +205,7 @@
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
             CurrentBattle.Player1 = Player ;
-            CurrentBattle.Player2 = "{{player2}}"; 
+            CurrentBattle.Player2 =TagPlayer2 ; 
             
             // keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
@@ -245,7 +251,7 @@
             switch (Leaderboard)
             {
                 case "0":
-                    return  "Wild";
+                    return  "isthisWild";
                     break;
 
                 case "1":
@@ -255,7 +261,7 @@
                     return  "Survival";
                     break;
                 case "3":
-                    return  "Frontier";
+                    return  "Wild";
                     break;
 
                 case "4":
@@ -283,6 +289,16 @@
                 return theTourniment + " " + Leaderboard;
             }
         }  // end method
+         
+        private void FooterStory()
+        {
+            AddStory("To replay the battle use this url : "
+                + SPLUIbase + CurrentBattle.id + "."  );
+        }  // end method
+
+        private void PostProcessStory()
+        { }
+
 
 
     }    // end class
