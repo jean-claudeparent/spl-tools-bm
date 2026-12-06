@@ -251,7 +251,7 @@
             switch (Leaderboard)
             {
                 case "0":
-                    return  "isthisWild";
+                    return  "Frontier";
                     break;
 
                 case "1":
