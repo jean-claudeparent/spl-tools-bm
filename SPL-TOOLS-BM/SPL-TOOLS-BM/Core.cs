@@ -201,12 +201,15 @@
                     break;
             } // end switch
 
+
+            CurrentBattle.Winner = BattleNode["winner"].ToString();
             CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
             CurrentBattle.Player1 = Player ;
-            CurrentBattle.Player2 =TagPlayer2 ; 
-            
+            CurrentBattle.Player2 =TagPlayer2 ;
+            if (CurrentBattle.Winner != CurrentBattle.Player1)
+                CurrentBattle.Player2 = CurrentBattle.Winner;  
             // keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
                 + CurrentBattle.id +   ".story.txt"  ;
@@ -231,7 +234,7 @@
         }
 
 
-        public  void AddStory(string  Text)
+        private   void AddStory(string  Text)
         {
             CurrentBattle.StoryContent = CurrentBattle.StoryContent  + Text  + "\n";
         }
@@ -242,6 +245,7 @@
             AddStory("The battle was faught on "
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
+            AddStory(CurrentBattle.Winner  + " won the battle." );
 
 
     }// end method

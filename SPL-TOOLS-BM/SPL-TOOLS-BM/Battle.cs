@@ -14,6 +14,7 @@ namespace SPL_TOOLS_BM
         public string Player2 ="";
         public  string FileName = "error.txt";
         public string StoryContent = "";
+        public string Winner = "" ;
         public string DebugInfo = "";
     }
 }
