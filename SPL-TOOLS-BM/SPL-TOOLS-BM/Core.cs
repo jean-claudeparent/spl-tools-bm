@@ -297,8 +297,16 @@
         }  // end method
 
         private void PostProcessStory()
-        { }
+        {
+            if (CurrentBattle.Player2 == TagPlayer2)
+                CurrentBattle.Player2  = "Unknown entity";
+            UpdateStory(TagPlayer2 , CurrentBattle.Player2  );
+        }
 
+        private void UpdateStory(string OldValue, string Newvalue)
+        {
+            CurrentBattle.StoryContent = CurrentBattle.StoryContent.Replace(OldValue, Newvalue);   
+        }
 
 
     }    // end class
