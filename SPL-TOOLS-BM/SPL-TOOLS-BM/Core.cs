@@ -219,13 +219,52 @@
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
                 + CurrentBattle.id +   ".story.txt"  ;
     } //  end method
-       
+
 
         public void TellStory(JsonNode BattleNode)
         {
+            if (battleDetailToProcess == null) return;
 
+            JsonArray? rounds = battleDetailToProcess["rounds"]?.AsArray();
+            if (rounds == null) return;
 
-        } //  end method
+            foreach (JsonNode? round in rounds)
+            {
+                if (round == null) continue;
+
+                int roundNum = round["num"]?.GetValue<int>() ?? 0;
+                AddStory($"\n--- Round {roundNum} ---");
+
+                JsonArray? actions = round["actions"]?.AsArray();
+                if (actions == null) continue;
+
+                foreach (JsonNode? action in actions)
+                {
+                    if (action == null) continue;
+
+                    string type = action["type"]?.ToString() ?? "";
+                    string initiator = action["initiator"]?.ToString() ?? "";
+                    string target = action["target"]?.ToString() ?? "";
+
+                    if (type == "death")
+                    {
+                        string killedBy = action["killedBy"]?.ToString() ?? "Unknown";
+                        AddStory($"{target} was killed by {killedBy}.");
+                    }
+                    else if (type.Contains("attack"))
+                    {
+                        string result = action["result"]?.ToString() ?? "";
+                        int damage = action["damage"]?.GetValue<int>() ?? 0;
+                        AddStory($"{initiator} performs a {type} on {target} ({result}) for {damage} damage.");
+                    }
+                    else
+                    {
+                        // Autres types d'actions (soins, buffs, etc.)
+                        AddStory($"{initiator} triggers {type} on {target}.");
+                    }
+                }
+            }
+        } // end method
 
         public void Logging(string Message)
         {
@@ -307,8 +346,8 @@
 
             AddStory(
   "\n json of the details of the battle \n " + battleDetailToProcess.ToString());
-            AddStory(
-"\n json of the battle \n " + battleToProcess.ToString());
+          //  AddStory(
+ // "\n json of the battle \n " + battleToProcess.ToString());
         }  // end method
 
         private void PostProcessStory()
