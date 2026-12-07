@@ -17,6 +17,7 @@
             private static readonly HttpClient _httpClient = new HttpClient();
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
         private const string TagPlayer2 = "{{player2}}";
+        private Dictionary<int, string>? _cardNamesCache = null;
 
 
         private const string  SPLUIbase = "https://splinterlands.com/battle/";
@@ -243,12 +244,12 @@
                     if (action == null) continue;
 
                     string type = action["type"]?.ToString() ?? "";
-                    string initiator = action["initiator"]?.ToString() ?? "";
-                    string target = action["target"]?.ToString() ?? "";
+                    string initiator = GetNameCard( action["initiator"]?.ToString() ?? "" );
+                    string target = GetNameCard(action["target"]?.ToString() ?? "");
 
                     if (type == "death")
                     {
-                        string killedBy = action["killedBy"]?.ToString() ?? "Unknown";
+                        string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
                         AddStory($"{target} was killed by {killedBy}.");
                     }
                     else if (type.Contains("attack"))
@@ -377,6 +378,66 @@
                 battleDetailToProcess = JsonNode.Parse(detailString);
             }
         } // end method
+        public async Task LoadCardDetailsAsync()
+        {
+            if (_cardNamesCache != null) return; // Déjà chargé
+
+            try
+            {
+                string url = $"{SplinterlandsApiBase}/cards/get_details";
+                string jsonResponse = await _httpClient.GetStringAsync(url);
+
+                JsonArray? cardsArray = JsonNode.Parse(jsonResponse)?.AsArray();
+                _cardNamesCache = new Dictionary<int, string>();
+
+                if (cardsArray != null)
+                {
+                    foreach (JsonNode? card in cardsArray)
+                    {
+                        if (card == null) continue;
+
+                        int id = card["id"]?.GetValue<int>() ?? -1;
+                        string name = card["name"]?.ToString() ?? "Unknown Card";
+
+                        if (id != -1 && !_cardNamesCache.ContainsKey(id))
+                        {
+                            _cardNamesCache.Add(id, name);
+                        }
+                    }
+                }
+                Logging($"Card details loaded: {_cardNamesCache.Count} cards cached.");
+            }
+            catch (Exception ex)
+            {
+                Logging($"Error loading card details: {ex.Message}");
+                _cardNamesCache = new Dictionary<int, string>(); // Évite de relancer en boucle en cas d'échec
+            }
+        }
+
+        public string GetNameCard(string cardUid)
+        {
+            if (string.IsNullOrWhiteSpace(cardUid)) return "Unknown";
+
+            // Charge automatiquement le dictionnaire au premier appel s'il n'est pas encore en mémoire
+            if (_cardNamesCache == null)
+            {
+                LoadCardDetailsAsync().GetAwaiter().GetResult();
+            }
+
+            // Format de l'UID dans le JSON : "C15-856-MWL00IO9R4-blindmage" ou "starter-832-8LCCx-..."
+            // Le 2ème élément (index 1) est toujours le card_detail_id
+            string[] parts = cardUid.Split('-');
+            if (parts.Length >= 2 && int.TryParse(parts[1], out int cardDetailId))
+            {
+                if (_cardNamesCache != null && _cardNamesCache.TryGetValue(cardDetailId, out string? cardName))
+                {
+                    return cardName;
+                }
+            }
+
+            // Si non trouvé, on retourne l'UID d'origine par sécurité
+            return cardUid;
+        }
 
 
     }    // end class
