@@ -29,7 +29,7 @@ try
 }
 catch (Exception ex)
 {
-    Console.WriteLine(ex.Message ); 
+    Console.WriteLine(ex.ToString () ); 
 }
 Console.WriteLine(myCORE.LogBM   ); 
 

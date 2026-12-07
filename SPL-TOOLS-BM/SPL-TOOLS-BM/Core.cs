@@ -24,10 +24,13 @@
         public string Player = "";
         private   Battle CurrentBattle = new Battle();
         public  string LogBM =   "";
+        private  JsonNode? battleToProcess = null ;
+        private  JsonNode? battleDetailToProcess = null;
 
-        
 
-            public async Task<string> GetTokenAsync(string hiveAccount, string postingKey)
+
+
+        public async Task<string> GetTokenAsync(string hiveAccount, string postingKey)
             {
                 try
                 {
@@ -155,17 +158,18 @@
                 for (int i = 0; i < battles.Count; i++)
                 {
                     CurrentBattle = new Battle() ;
-                    JsonNode? battleToProcess = battles[i];
+                    battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
                     ExtractData(battleToProcess);
                 
                 if (CurrentBattle.TypeBattle == "Wild") continue;
+                
                 HeaderStory();
                 TellStory(battleToProcess);
                 FooterStory();
                 PostProcessStory();
 
-                    CurrentBattle.StoryContent    =CurrentBattle.StoryContent  + "\n json of the battle \n " + battleToProcess.ToString () ;
+
 
                     WriteStory( CurrentBattle.FileName ,CurrentBattle.StoryContent   );
                 }  // end for
@@ -209,7 +213,8 @@
             CurrentBattle.Player1 = Player ;
             CurrentBattle.Player2 =TagPlayer2 ;
             if (CurrentBattle.Winner != CurrentBattle.Player1)
-                CurrentBattle.Player2 = CurrentBattle.Winner;  
+                CurrentBattle.Player2 = CurrentBattle.Winner;
+            ExtractDetail(BattleNode );
             // keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
                 + CurrentBattle.id +   ".story.txt"  ;
@@ -297,7 +302,13 @@
         private void FooterStory()
         {
             AddStory("To replay the battle use this url : "
-                + SPLUIbase + CurrentBattle.id + "."  );
+                + SPLUIbase + CurrentBattle.id + ".");
+
+
+            AddStory(
+  "\n json of the details of the battle \n " + battleDetailToProcess.ToString());
+            AddStory(
+"\n json of the battle \n " + battleToProcess.ToString());
         }  // end method
 
         private void PostProcessStory()
@@ -310,7 +321,23 @@
         private void UpdateStory(string OldValue, string Newvalue)
         {
             CurrentBattle.StoryContent = CurrentBattle.StoryContent.Replace(OldValue, Newvalue);   
-        }
+        } // end method
+
+
+        private void ExtractDetail(JsonNode BattleNode)
+        {
+            // extract battle detail to battleDetailToProcess
+            string detailString = BattleNode["details"].ToString();
+
+            if (string.IsNullOrEmpty(detailString))
+            {
+                throw new Exception("s04 there is not details for the battle");
+                         }
+            else
+            {
+                battleDetailToProcess = JsonNode.Parse(detailString);
+            }
+        } // end method
 
 
     }    // end class

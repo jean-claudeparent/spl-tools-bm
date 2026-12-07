@@ -60,7 +60,7 @@ namespace TestTools
             }
             catch (Exception ex)
             {
-                Assert.Fail(ex.Message);
+                Assert.Fail(ex.ToString ());
             }
 
  
