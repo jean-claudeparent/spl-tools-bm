@@ -244,28 +244,32 @@
                     if (action == null) continue;
 
                     string type = action["type"]?.ToString() ?? "";
-                    string initiator = GetNameCard( action["initiator"]?.ToString() ?? "" );
+                    string initiator = GetNameCard(action["initiator"]?.ToString() ?? "");
                     string target = GetNameCard(action["target"]?.ToString() ?? "");
 
-                    if (type == "death")
+                    switch (type)
                     {
-                        string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
-                        AddStory($"{target} was killed by {killedBy}.");
-                    }
-                    else if (type.Contains("attack"))
-                    {
-                        string result = action["result"]?.ToString() ?? "";
-                        int damage = action["damage"]?.GetValue<int>() ?? 0;
-                        AddStory($"{initiator} performs a {type} on {target} ({result}) for {damage} damage.");
-                    }
-                    else
-                    {
-                        // Autres types d'actions (soins, buffs, etc.)
-                        AddStory($"{initiator} triggers {type} on {target}.");
+                        case "death":
+                            string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
+                            AddStory($"{target} was killed by {killedBy}.");
+                            break;
+
+                        case string t when t.Contains("attack"):
+                            string result = action["result"]?.ToString() ?? "";
+                            int damage = action["damage"]?.GetValue<int>() ?? 0;
+                            AddStory($"{initiator} performs a {type} on {target} ({result}) for {damage} damage.");
+                            break;
+
+                        default:
+                            // Autres types d'actions (soins, buffs, etc.)
+                            AddStory($"{initiator} triggers {type} on {target}.");
+                            Logging("Unprocessable action " + type);
+                            break;
                     }
                 }
             }
         } // end method
+
 
         public void Logging(string Message)
         {
