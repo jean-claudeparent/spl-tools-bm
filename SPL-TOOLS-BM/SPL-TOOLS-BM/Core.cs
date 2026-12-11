@@ -244,8 +244,11 @@
                     if (action == null) continue;
 
                     string type = action["type"]?.ToString() ?? "";
-                    string initiator = GetNameCard(action["initiator"]?.ToString() ?? "");
-                    string target = GetNameCard(action["target"]?.ToString() ?? "");
+                    string rawInitiator = action["initiator"]?.ToString() ?? "";
+                    string rawTarget = action["target"]?.ToString() ?? "";
+
+                    string initiator = GetNameCard(rawInitiator);
+                    string target = GetNameCard(rawTarget);
 
                     switch (type)
                     {
@@ -260,16 +263,77 @@
                             AddStory($"{initiator} performs a {type} on {target} ({result}) for {damage} damage.");
                             break;
 
+                        case "buff":
+                        case "remove_buff":
+                            string effectName = action["details"]?["name"]?.ToString() ?? type;
+                            string verb = type == "buff" ? "applies" : "removes";
+                            string source = string.IsNullOrWhiteSpace(rawInitiator) ? "An effect" : initiator;
+
+                            if (action["group_state"] is JsonArray buffGroup && buffGroup.Count > 0)
+                            {
+                                var affected = buffGroup
+                                    .Select(m => GetNameCard(m?["monster"]?.ToString() ?? ""))
+                                    .Where(name => name != "Unknown");
+                                AddStory($"{source} {verb} {effectName} on {string.Join(", ", affected)}.");
+                            }
+                            else if (!string.IsNullOrWhiteSpace(rawTarget))
+                            {
+                                AddStory($"{source} {verb} {effectName} on {target}.");
+                            }
+                            else
+                            {
+                                AddStory($"{source} {verb} {effectName}.");
+                            }
+                            break;
+
+                        case "resurrect":
+                            AddStory($"{target} is resurrected!");
+                            break;
+
+                        case "exhausted":
+                            AddStory($"{target} is exhausted and skips its turn.");
+                            break;
+
                         default:
-                            // Autres types d'actions (soins, buffs, etc.)
-                            AddStory($"{initiator} triggers {type} on {target}.");
-                            Logging("Unprocessable action " + type);
+                            // Handles unknown/environmental/group actions (e.g., corrosive ward, burning, zapped, resurgence)
+                            int actionDmg = action["damage"]?.GetValue<int>() ?? 0;
+
+                            if (action["group_state"] is JsonArray groupState && groupState.Count > 0)
+                            {
+                                foreach (JsonNode? item in groupState)
+                                {
+                                    string monsterName = GetNameCard(item?["monster"]?.ToString() ?? "");
+                                    int dmg = item?["dmg"]?.GetValue<int>() ?? 0;
+
+                                    if (dmg > 0)
+                                        AddStory($"{monsterName} takes {dmg} damage from {type}.");
+                                    else
+                                        AddStory($"{monsterName} is affected by {type}.");
+                                }
+                            }
+                            else if (!string.IsNullOrWhiteSpace(rawInitiator) && !string.IsNullOrWhiteSpace(rawTarget))
+                            {
+                                AddStory(actionDmg > 0
+                                    ? $"{initiator} triggers {type} on {target} for {actionDmg} damage."
+                                    : $"{initiator} triggers {type} on {target}.");
+                            }
+                            else if (!string.IsNullOrWhiteSpace(rawTarget))
+                            {
+                                AddStory(actionDmg > 0
+                                    ? $"{target} takes {actionDmg} damage from {type}."
+                                    : $"{target} is affected by {type}.");
+                            }
+                            else
+                            {
+                                AddStory($"Event triggered: {type}.");
+                            }
+
+                            Logging($"Unprocessable action '{type}' in battle: {CurrentBattle.id}");
                             break;
                     }
                 }
             }
         } // end method
-
 
         public void Logging(string Message)
         {
