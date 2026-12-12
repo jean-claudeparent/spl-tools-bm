@@ -253,13 +253,14 @@
 
                     string Target = GetNameCard(rawTarget);
                     string TargetPlayer = GetPlayerFromUid(rawTarget);
-                    Target  = TargetPlayer + "'s " + Target ;
-                    UpdatePlayer2(InitiatorPlayer );
+                    Target = TargetPlayer + "'s " + Target;
+
+                    UpdatePlayer2(InitiatorPlayer);
                     UpdatePlayer2(TargetPlayer);
 
+                    int amount = action["damage"]?.GetValue<int>() ?? 0;
 
-
-                    switch (type)
+                    switch (type.ToLowerInvariant())
                     {
                         case "death":
                             string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
@@ -268,21 +269,88 @@
 
                         case string t when t.Contains("attack"):
                             string result = action["result"]?.ToString() ?? "";
-                            int damage = action["damage"]?.GetValue<int>() ?? 0;
-                            AddStory($"{initiator} performs a {type} on {Target} ({result}) for {damage} damage.");
+                            AddStory($"{initiator} performs a {type} on {Target} ({result}) for {amount} damage.");
+                            break;
+
+                        case "trample":
+                            string trampleResult = action["result"]?.ToString() ?? "hit";
+                            AddStory($"{initiator} tramples {Target} ({trampleResult}) for {amount} damage.");
+                            break;
+
+                        case "heal":
+                        case "corrupted_heal":
+                            string healName = type.Replace("_", " ");
+                            AddStory($"{initiator} uses {healName} on {Target} for {amount} health.");
+                            break;
+
+                        case "cleanse":
+                            AddStory($"{initiator} cleanses all negative effects from {Target}.");
+                            break;
+
+                        case "mimic":
+                            string mimickedAbility = action["ability"]?.ToString() ?? "an ability";
+                            AddStory($"{Target} mimics {mimickedAbility}.");
+                            break;
+
+                        case "martyr":
+                            AddStory($"{Target} receives a Martyr stat boost!");
+                            break;
+
+                        case "brutal":
+                            AddStory($"{Target} triggers Brutal!");
+                            break;
+
+                        case "scavenge":
+                            AddStory($"{Target} scavenges and gains {amount} max health.");
+                            break;
+
+                        case "reflect":
+                        case "return fire":
+                            AddStory(amount > 0
+                                ? $"{initiator} triggers {type} on {Target} for {amount} damage."
+                                : $"{initiator} triggers {type} on {Target} (0 damage).");
+                            break;
+
+                        case "redemption":
+                            AddStory(amount > 0
+                                ? $"{Target} takes {amount} damage from redemption."
+                                : $"{Target} is unaffected by redemption.");
+                            break;
+
+                        case "bloodlust":
+                            AddStory($"{Target} is empowered by bloodlust!");
+                            break;
+
+                        case "halving":
+                        case "poison":
+                            if (action["group_state"] is JsonArray stateGroup && stateGroup.Count > 0)
+                            {
+                                foreach (JsonNode? item in stateGroup)
+                                {
+                                    string rawMonster = item?["monster"]?.ToString() ?? "";
+                                    string monsterFull = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)}";
+                                    int dmg = item?["dmg"]?.GetValue<int>() ?? 0;
+
+                                    if (type.Equals("poison", StringComparison.OrdinalIgnoreCase))
+                                        AddStory($"{monsterFull} takes {dmg} damage from poison.");
+                                    else
+                                        AddStory($"{initiator} applies halving to {monsterFull}.");
+                                }
+                            }
                             break;
 
                         case "buff":
                         case "remove_buff":
                             string effectName = action["details"]?["name"]?.ToString() ?? type;
-                            string verb = type == "buff" ? "applies" : "removes";
+                            string verb = type.Equals("buff", StringComparison.OrdinalIgnoreCase) ? "applies" : "removes";
                             string source = string.IsNullOrWhiteSpace(rawInitiator) ? "An effect" : initiator;
 
                             if (action["group_state"] is JsonArray buffGroup && buffGroup.Count > 0)
                             {
                                 var affected = buffGroup
-                                    .Select(m => GetNameCard(m?["monster"]?.ToString() ?? ""))
-                                    .Where(name => name != "Unknown");
+                                    .Select(m => m?["monster"]?.ToString() ?? "")
+                                    .Where(uid => !string.IsNullOrWhiteSpace(uid))
+                                    .Select(uid => $"{GetPlayerFromUid(uid)}'s {GetNameCard(uid)}");
                                 AddStory($"{source} {verb} {effectName} on {string.Join(", ", affected)}.");
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
@@ -304,14 +372,13 @@
                             break;
 
                         default:
-                            // Handles unknown/environmental/group actions (e.g., corrosive ward, burning, zapped, resurgence)
-                            int actionDmg = action["damage"]?.GetValue<int>() ?? 0;
-
+                            // Fallback for any remaining unhandled/environmental actions
                             if (action["group_state"] is JsonArray groupState && groupState.Count > 0)
                             {
                                 foreach (JsonNode? item in groupState)
                                 {
-                                    string monsterName = GetNameCard(item?["monster"]?.ToString() ?? "");
+                                    string rawMonster = item?["monster"]?.ToString() ?? "";
+                                    string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)}";
                                     int dmg = item?["dmg"]?.GetValue<int>() ?? 0;
 
                                     if (dmg > 0)
@@ -322,14 +389,14 @@
                             }
                             else if (!string.IsNullOrWhiteSpace(rawInitiator) && !string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory(actionDmg > 0
-                                    ? $"{initiator} triggers {type} on {Target} for {actionDmg} damage."
+                                AddStory(amount > 0
+                                    ? $"{initiator} triggers {type} on {Target} for {amount} damage."
                                     : $"{initiator} triggers {type} on {Target}.");
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory(actionDmg > 0
-                                    ? $"{Target} takes {actionDmg} damage from {type}."
+                                AddStory(amount > 0
+                                    ? $"{Target} takes {amount} damage from {type}."
                                     : $"{Target} is affected by {type}.");
                             }
                             else
@@ -342,9 +409,10 @@
                     }
                 }
             }
-        } // end method
+        }
 
-        private  void Logging(string Message)
+
+        private void Logging(string Message)
         {
             LogBM = LogBM + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + Message + "\n";
         } //  end method
