@@ -248,19 +248,28 @@
                     string rawTarget = action["target"]?.ToString() ?? "";
 
                     string initiator = GetNameCard(rawInitiator);
-                    string target = GetNameCard(rawTarget);
+                    string InitiatorPlayer = GetPlayerFromUid(rawInitiator);
+                    initiator = InitiatorPlayer + "'s " + initiator;
+
+                    string Target = GetNameCard(rawTarget);
+                    string TargetPlayer = GetPlayerFromUid(rawTarget);
+                    Target  = TargetPlayer + "'s " + Target ;
+                    UpdatePlayer2(InitiatorPlayer );
+                    UpdatePlayer2(TargetPlayer);
+
+
 
                     switch (type)
                     {
                         case "death":
                             string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
-                            AddStory($"{target} was killed by {killedBy}.");
+                            AddStory($"{Target} was killed by {killedBy}.");
                             break;
 
                         case string t when t.Contains("attack"):
                             string result = action["result"]?.ToString() ?? "";
                             int damage = action["damage"]?.GetValue<int>() ?? 0;
-                            AddStory($"{initiator} performs a {type} on {target} ({result}) for {damage} damage.");
+                            AddStory($"{initiator} performs a {type} on {Target} ({result}) for {damage} damage.");
                             break;
 
                         case "buff":
@@ -278,7 +287,7 @@
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory($"{source} {verb} {effectName} on {target}.");
+                                AddStory($"{source} {verb} {effectName} on {Target}.");
                             }
                             else
                             {
@@ -287,11 +296,11 @@
                             break;
 
                         case "resurrect":
-                            AddStory($"{target} is resurrected!");
+                            AddStory($"{Target} is resurrected!");
                             break;
 
                         case "exhausted":
-                            AddStory($"{target} is exhausted and skips its turn.");
+                            AddStory($"{Target} is exhausted and skips its turn.");
                             break;
 
                         default:
@@ -314,14 +323,14 @@
                             else if (!string.IsNullOrWhiteSpace(rawInitiator) && !string.IsNullOrWhiteSpace(rawTarget))
                             {
                                 AddStory(actionDmg > 0
-                                    ? $"{initiator} triggers {type} on {target} for {actionDmg} damage."
-                                    : $"{initiator} triggers {type} on {target}.");
+                                    ? $"{initiator} triggers {type} on {Target} for {actionDmg} damage."
+                                    : $"{initiator} triggers {type} on {Target}.");
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
                             {
                                 AddStory(actionDmg > 0
-                                    ? $"{target} takes {actionDmg} damage from {type}."
-                                    : $"{target} is affected by {type}.");
+                                    ? $"{Target} takes {actionDmg} damage from {type}."
+                                    : $"{Target} is affected by {type}.");
                             }
                             else
                             {
@@ -335,7 +344,7 @@
             }
         } // end method
 
-        public void Logging(string Message)
+        private  void Logging(string Message)
         {
             LogBM = LogBM + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + Message + "\n";
         } //  end method
@@ -506,6 +515,31 @@
             // Si non trouvé, on retourne l'UID d'origine par sécurité
             return cardUid;
         }
+        public static string GetPlayerFromUid(string cardUid)
+        {
+            if (string.IsNullOrWhiteSpace(cardUid))
+                return string.Empty;
+
+            int lastHyphenIndex = cardUid.LastIndexOf('-');
+
+            // Ensure a hyphen exists and isn't the very last character
+            if (lastHyphenIndex >= 0 && lastHyphenIndex < cardUid.Length - 1)
+            {
+                return cardUid.Substring(lastHyphenIndex + 1);
+            }
+
+            return string.Empty;
+        }
+        private void UpdatePlayer2(string Player)
+        {
+            if ((CurrentBattle.Player2  == TagPlayer2) && (CurrentBattle.Player1 != Player))
+
+            {
+                CurrentBattle.Player2  = Player;  
+             
+            }
+        }
+
 
 
     }    // end class
