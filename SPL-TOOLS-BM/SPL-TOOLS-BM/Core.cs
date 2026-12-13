@@ -263,8 +263,7 @@
                     switch (type.ToLowerInvariant())
                     {
                         case "death":
-                            string killedBy = GetNameCard(action["killedBy"]?.ToString() ?? "Unknown");
-                            AddStory($"{Target} was killed by {killedBy}.");
+                            CurrentBattle.Death (Target ,GetNameCard(action["killedBy"]?.ToString() ?? ""));                          
                             break;
 
                         case string t when t.Contains("attack"):
