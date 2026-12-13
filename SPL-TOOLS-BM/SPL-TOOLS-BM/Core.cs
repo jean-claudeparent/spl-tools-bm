@@ -221,7 +221,6 @@
                 + CurrentBattle.id +   ".story.txt"  ;
     } //  end method
 
-
         public void TellStory(JsonNode BattleNode)
         {
             if (battleDetailToProcess == null) return;
@@ -263,7 +262,7 @@
                     switch (type.ToLowerInvariant())
                     {
                         case "death":
-                            CurrentBattle.Death (Target ,GetNameCard(action["killedBy"]?.ToString() ?? ""));                          
+                            CurrentBattle.Death(Target, GetNameCard(action["killedBy"]?.ToString() ?? ""));
                             break;
 
                         case string t when t.Contains("attack"):
@@ -274,6 +273,22 @@
                         case "trample":
                             string trampleResult = action["result"]?.ToString() ?? "hit";
                             AddStory($"{initiator} tramples {Target} ({trampleResult}) for {amount} damage.");
+                            break;
+
+                        case "blast":
+                            AddStory($"{initiator} deals {amount} blast damage to {Target}.");
+                            break;
+
+                        case "shatter":
+                            AddStory($"{Target}'s armor is shattered ({amount} armor destroyed).");
+                            break;
+
+                        case "dispel":
+                            AddStory($"{initiator} dispels positive effects from {Target}.");
+                            break;
+
+                        case "repair":
+                            AddStory($"{initiator} repairs {amount} armor on {Target}.");
                             break;
 
                         case "heal":
@@ -409,7 +424,6 @@
                 }
             }
         }
-
 
         private void Logging(string Message)
         {
