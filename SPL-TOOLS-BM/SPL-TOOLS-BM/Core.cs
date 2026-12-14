@@ -16,7 +16,7 @@
         {
             private static readonly HttpClient _httpClient = new HttpClient();
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
-        private const string TagPlayer2 = "{{player2}}";
+        
         private Dictionary<int, string>? _cardNamesCache = null;
 
 
@@ -212,7 +212,7 @@
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
             CurrentBattle.Player1 = Player ;
-            CurrentBattle.Player2 =TagPlayer2 ;
+            CurrentBattle.Player2 = Battle.TagPlayer2 ;
             if (CurrentBattle.Winner != CurrentBattle.Player1)
                 CurrentBattle.Player2 = CurrentBattle.Winner;
             ExtractDetail(BattleNode );
@@ -233,10 +233,12 @@
                 if (round == null) continue;
 
                 int roundNum = round["num"]?.GetValue<int>() ?? 0;
-                AddStory($"\n--- Round {roundNum} ---");
+                CurrentBattle.AddStory($"\n--- Round {roundNum} ---");
 
                 JsonArray? actions = round["actions"]?.AsArray();
                 if (actions == null) continue;
+
+                string lastDamageSource = "Unknown";
 
                 foreach (JsonNode? action in actions)
                 {
@@ -246,13 +248,13 @@
                     string rawInitiator = action["initiator"]?.ToString() ?? "";
                     string rawTarget = action["target"]?.ToString() ?? "";
 
-                    string initiator = GetNameCard(rawInitiator);
+                    string initiatorCard = GetNameCard(rawInitiator);
                     string InitiatorPlayer = GetPlayerFromUid(rawInitiator);
-                    initiator = InitiatorPlayer + "'s " + initiator;
+                    string initiator = string.IsNullOrWhiteSpace(rawInitiator) ? "" : $"{InitiatorPlayer}'s {initiatorCard}";
 
-                    string Target = GetNameCard(rawTarget);
+                    string targetCard = GetNameCard(rawTarget);
                     string TargetPlayer = GetPlayerFromUid(rawTarget);
-                    Target = TargetPlayer + "'s " + Target;
+                    string Target = string.IsNullOrWhiteSpace(rawTarget) ? "" : $"{TargetPlayer}'s {targetCard}";
 
                     UpdatePlayer2(InitiatorPlayer);
                     UpdatePlayer2(TargetPlayer);
@@ -262,81 +264,100 @@
                     switch (type.ToLowerInvariant())
                     {
                         case "death":
-                            CurrentBattle.Death(Target, GetNameCard(action["killedBy"]?.ToString() ?? ""));
+                            string rawKiller = action["killedBy"]?.ToString() ?? "";
+                            string killerName = !string.IsNullOrWhiteSpace(rawKiller)
+                                ? GetNameCard(rawKiller)
+                                : lastDamageSource;
+                            CurrentBattle.Death(Target, killerName);
                             break;
 
                         case string t when t.Contains("attack"):
                             string result = action["result"]?.ToString() ?? "";
-                            AddStory($"{initiator} performs a {type} on {Target} ({result}) for {amount} damage.");
+                            lastDamageSource = initiatorCard;
+                            CurrentBattle.AddStory($"{initiator} performs a {type} on {Target} ({result}) for {amount} damage.");
                             break;
 
                         case "trample":
                             string trampleResult = action["result"]?.ToString() ?? "hit";
-                            AddStory($"{initiator} tramples {Target} ({trampleResult}) for {amount} damage.");
+                            lastDamageSource = initiatorCard;
+                            CurrentBattle.AddStory($"{initiator} tramples {Target} ({trampleResult}) for {amount} damage.");
                             break;
 
                         case "blast":
-                            AddStory($"{initiator} deals {amount} blast damage to {Target}.");
+                            lastDamageSource = initiatorCard;
+                            CurrentBattle.AddStory($"{initiator} deals {amount} blast damage to {Target}.");
                             break;
 
-                        case "shatter":
-                            AddStory($"{Target}'s armor is shattered ({amount} armor destroyed).");
+                        case "cripple":
+                            lastDamageSource = "cripple";
+                            CurrentBattle.AddStory($"{Target} is crippled and loses {amount} max health.");
                             break;
 
-                        case "dispel":
-                            AddStory($"{initiator} dispels positive effects from {Target}.");
-                            break;
-
-                        case "repair":
-                            AddStory($"{initiator} repairs {amount} armor on {Target}.");
-                            break;
-
-                        case "heal":
-                        case "corrupted_heal":
-                            string healName = type.Replace("_", " ");
-                            AddStory($"{initiator} uses {healName} on {Target} for {amount} health.");
-                            break;
-
-                        case "cleanse":
-                            AddStory($"{initiator} cleanses all negative effects from {Target}.");
-                            break;
-
-                        case "mimic":
-                            string mimickedAbility = action["ability"]?.ToString() ?? "an ability";
-                            AddStory($"{Target} mimics {mimickedAbility}.");
-                            break;
-
-                        case "martyr":
-                            AddStory($"{Target} receives a Martyr stat boost!");
-                            break;
-
-                        case "brutal":
-                            AddStory($"{Target} triggers Brutal!");
-                            break;
-
-                        case "scavenge":
-                            AddStory($"{Target} scavenges and gains {amount} max health.");
-                            break;
-
+                        case "thorns":
+                        case "backfire":
                         case "reflect":
                         case "return fire":
-                            AddStory(amount > 0
+                        case "magic reflect":
+                            lastDamageSource = type;
+                            CurrentBattle.AddStory(amount > 0
                                 ? $"{initiator} triggers {type} on {Target} for {amount} damage."
                                 : $"{initiator} triggers {type} on {Target} (0 damage).");
                             break;
 
                         case "redemption":
-                            AddStory(amount > 0
+                            lastDamageSource = "redemption";
+                            CurrentBattle.AddStory(amount > 0
                                 ? $"{Target} takes {amount} damage from redemption."
                                 : $"{Target} is unaffected by redemption.");
                             break;
 
+                        case "shatter":
+                            CurrentBattle.AddStory($"{Target}'s armor is shattered ({amount} armor destroyed).");
+                            break;
+
+                        case "dispel":
+                            CurrentBattle.AddStory($"{initiator} dispels positive effects from {Target}.");
+                            break;
+
+                        case "repair":
+                            CurrentBattle.AddStory($"{initiator} repairs {amount} armor on {Target}.");
+                            break;
+
+                        case "heal":
+                        case "corrupted_heal":
+                            string healName = type.Replace("_", " ");
+                            CurrentBattle.AddStory($"{initiator} uses {healName} on {Target} for {amount} health.");
+                            break;
+
+                        case "cleanse":
+                            CurrentBattle.AddStory($"{initiator} cleanses all negative effects from {Target}.");
+                            break;
+
+                        case "mimic":
+                            string mimickedAbility = action["ability"]?.ToString() ?? "an ability";
+                            CurrentBattle.AddStory($"{Target} mimics {mimickedAbility}.");
+                            break;
+
+                        case "martyr":
+                            CurrentBattle.AddStory($"{Target} receives a Martyr stat boost!");
+                            break;
+
+                        case "brutal":
+                            CurrentBattle.AddStory($"{Target} triggers Brutal!");
+                            break;
+
+                        case "scavenge":
+                            CurrentBattle.AddStory($"{Target} scavenges and gains {amount} max health.");
+                            break;
+
                         case "bloodlust":
-                            AddStory($"{Target} is empowered by bloodlust!");
+                            CurrentBattle.AddStory($"{Target} is empowered by bloodlust!");
                             break;
 
                         case "halving":
                         case "poison":
+                        case "earthquake":
+                        case "noxious fumes":
                             if (action["group_state"] is JsonArray stateGroup && stateGroup.Count > 0)
                             {
                                 foreach (JsonNode? item in stateGroup)
@@ -345,10 +366,15 @@
                                     string monsterFull = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)}";
                                     int dmg = item?["dmg"]?.GetValue<int>() ?? 0;
 
-                                    if (type.Equals("poison", StringComparison.OrdinalIgnoreCase))
-                                        AddStory($"{monsterFull} takes {dmg} damage from poison.");
+                                    if (type.Equals("halving", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        CurrentBattle.AddStory($"{initiator} applies halving to {monsterFull}.");
+                                    }
                                     else
-                                        AddStory($"{initiator} applies halving to {monsterFull}.");
+                                    {
+                                        lastDamageSource = type;
+                                        CurrentBattle.AddStory($"{monsterFull} takes {dmg} damage from {type}.");
+                                    }
                                 }
                             }
                             break;
@@ -365,59 +391,57 @@
                                     .Select(m => m?["monster"]?.ToString() ?? "")
                                     .Where(uid => !string.IsNullOrWhiteSpace(uid))
                                     .Select(uid => $"{GetPlayerFromUid(uid)}'s {GetNameCard(uid)}");
-                                AddStory($"{source} {verb} {effectName} on {string.Join(", ", affected)}.");
+                                CurrentBattle.AddStory($"{source} {verb} {effectName} on {string.Join(", ", affected)}.");
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory($"{source} {verb} {effectName} on {Target}.");
+                                CurrentBattle.AddStory($"{source} {verb} {effectName} on {Target}.");
                             }
                             else
                             {
-                                AddStory($"{source} {verb} {effectName}.");
+                                CurrentBattle.AddStory($"{source} {verb} {effectName}.");
                             }
                             break;
 
                         case "resurrect":
-                            AddStory($"{Target} is resurrected!");
+                            CurrentBattle.AddStory($"{Target} is resurrected!");
                             break;
 
                         case "exhausted":
-                            AddStory($"{Target} is exhausted and skips its turn.");
+                            CurrentBattle.AddStory($"{Target} is exhausted and skips its turn.");
                             break;
 
                         default:
-                            // Fallback for any remaining unhandled/environmental actions
                             if (action["group_state"] is JsonArray groupState && groupState.Count > 0)
                             {
                                 foreach (JsonNode? item in groupState)
                                 {
                                     string rawMonster = item?["monster"]?.ToString() ?? "";
-                                    string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)}";
-                                    int dmg = item?["dmg"]?.GetValue<int>() ?? 0;
-
+                                    
+string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)}";
+                                    int dmg = item?["dmg"]?. GetValue<int>() ?? 0;
                                     if (dmg > 0)
-                                        AddStory($"{monsterName} takes {dmg} damage from {type}.");
+                                        CurrentBattle.AddStory($"{monsterName} takes {dmg} damage from {type}.");
                                     else
-                                        AddStory($"{monsterName} is affected by {type}.");
+                                        CurrentBattle.AddStory($"{monsterName} is affected by {type}.");
                                 }
                             }
                             else if (!string.IsNullOrWhiteSpace(rawInitiator) && !string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory(amount > 0
-                                    ? $"{initiator} triggers {type} on {Target} for {amount} damage."
-                                    : $"{initiator} triggers {type} on {Target}.");
+                                CurrentBattle.AddStory(amount > 0
+                                ? $"{initiator} triggers {type} on {Target} for {amount} damage."
+                                : $"{initiator} triggers {type} on {Target}.");
                             }
                             else if (!string.IsNullOrWhiteSpace(rawTarget))
                             {
-                                AddStory(amount > 0
-                                    ? $"{Target} takes {amount} damage from {type}."
-                                    : $"{Target} is affected by {type}.");
+                                CurrentBattle.AddStory(amount > 0
+                                ? $"{Target} takes {amount} damage from {type}."
+                                : $"{Target} is affected by {type}.");
                             }
                             else
                             {
-                                AddStory($"Event triggered: {type}.");
+                                CurrentBattle.AddStory($"Event triggered: {type}.");
                             }
-
                             Logging($"Unprocessable action '{type}' in battle: {CurrentBattle.id}");
                             break;
                     }
@@ -437,18 +461,14 @@
         }
 
 
-        private   void AddStory(string  Text)
-        {
-            CurrentBattle.StoryContent = CurrentBattle.StoryContent  + Text  + "\n";
-        }
 
         public  void HeaderStory()
         {
-            AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and " + CurrentBattle.Player2 + ".");
-            AddStory("The battle was faught on "
+            CurrentBattle.AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and " + CurrentBattle.Player2 + ".");
+            CurrentBattle.AddStory("The battle was faught on "
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
-            AddStory(CurrentBattle.Winner  + " won the battle." );
+            CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
 
 
     }// end method
@@ -499,11 +519,11 @@
          
         private void FooterStory()
         {
-            AddStory("To replay the battle use this url : "
+            CurrentBattle.AddStory("To replay the battle use this url : "
                 + SPLUIbase + CurrentBattle.id + ".");
 
 
-            AddStory(
+            CurrentBattle.AddStory(
   "\n json of the details of the battle \n " + battleDetailToProcess.ToString());
           //  AddStory(
  // "\n json of the battle \n " + battleToProcess.ToString());
@@ -511,16 +531,10 @@
 
         private void PostProcessStory()
         {
-            if (CurrentBattle.Player2 == TagPlayer2)
+            if (CurrentBattle.Player2 == Battle.TagPlayer2)
                 CurrentBattle.Player2  = "Unknown entity";
-            UpdateStory(TagPlayer2 , CurrentBattle.Player2  );
+            CurrentBattle.UpdateStory(Battle.TagPlayer2, CurrentBattle.Player2);
         }
-
-        private void UpdateStory(string OldValue, string Newvalue)
-        {
-            CurrentBattle.StoryContent = CurrentBattle.StoryContent.Replace(OldValue, Newvalue);   
-        } // end method
-
 
         private void ExtractDetail(JsonNode BattleNode)
         {
@@ -613,7 +627,7 @@
         }
         private void UpdatePlayer2(string Player)
         {
-            if ((CurrentBattle.Player2  == TagPlayer2) && (CurrentBattle.Player1 != Player))
+            if ((CurrentBattle.Player2  == Battle.TagPlayer2) && (CurrentBattle.Player1 != Player))
 
             {
                 CurrentBattle.Player2  = Player;  

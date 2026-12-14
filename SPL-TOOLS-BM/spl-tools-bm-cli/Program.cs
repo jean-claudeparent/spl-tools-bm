@@ -27,6 +27,7 @@ try
 catch (Exception ex)
 {
     Console.WriteLine(ex.ToString());
+    Environment.Exit (99); 
 }
 
 Console.WriteLine(myCORE.LogBM);
