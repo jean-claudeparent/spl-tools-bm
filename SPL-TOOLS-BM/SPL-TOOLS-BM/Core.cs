@@ -354,6 +354,8 @@
                             CurrentBattle.AddStory($"{Target} is empowered by bloodlust!");
                             break;
 
+                            case "impeded":
+                        case "life leech":
                         case "halving":
                         case "poison":
                         case "earthquake":
@@ -409,9 +411,6 @@
 
                         case "exhausted":
                             CurrentBattle.AddStory($"{Target} is exhausted and skips its turn.");
-                            break;
-                        case "poison burst":
-
                             break; 
                         default:
                             if (action["group_state"] is JsonArray groupState && groupState.Count > 0)
@@ -617,12 +616,13 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             if (string.IsNullOrWhiteSpace(cardUid))
                 return string.Empty;
 
-            int lastHyphenIndex = cardUid.LastIndexOf('-');
+          //  int lastHyphenIndex = cardUid.LastIndexOf('-');
 
-            // Ensure a hyphen exists and isn't the very last character
-            if (lastHyphenIndex >= 0 && lastHyphenIndex < cardUid.Length - 1)
+                       if (20 < cardUid.Length - 1)
             {
-                return cardUid.Substring(lastHyphenIndex + 1);
+                string Result =  cardUid.Substring(18);
+                if (Result.Substring(0, 1) == "-") Result = Result.Substring(1);
+                return Result;
             }
 
             return string.Empty;
