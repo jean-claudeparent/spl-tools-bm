@@ -410,7 +410,9 @@
                         case "exhausted":
                             CurrentBattle.AddStory($"{Target} is exhausted and skips its turn.");
                             break;
+                        case "poison burst":
 
+                            break; 
                         default:
                             if (action["group_state"] is JsonArray groupState && groupState.Count > 0)
                             {

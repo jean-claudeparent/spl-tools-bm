@@ -36,6 +36,8 @@ namespace TestTools
                 Assert.Fail (ex.Message);
             }
 
+            Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM ); 
+
 
 
         } // end method
@@ -51,11 +53,12 @@ namespace TestTools
             try
             {
 
-                string BattleHistory = File.ReadAllText(@"C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\battles_blindmage_20261125_140423.json.txt");
+                string BattleHistory = File.ReadAllText(@"C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\Test.txt");
                 SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
                 myCore.Player = "blindmage";
                 myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
-                myCore.ProcessBattles(BattleHistory ); 
+                myCore.ProcessBattles(BattleHistory );
+                Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM);
 
             }
             catch (Exception ex)
@@ -63,7 +66,7 @@ namespace TestTools
                 Assert.Fail(ex.ToString ());
             }
 
- 
+
 
         } // method
     } // end class
