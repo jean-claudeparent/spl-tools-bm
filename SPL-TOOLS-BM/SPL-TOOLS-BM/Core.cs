@@ -166,6 +166,7 @@
                 if (CurrentBattle.TypeBattle == "Nothing-Wild") continue;
                 
                 HeaderStory();
+                TellTeams();
                 TellStory(battleToProcess);
                 FooterStory();
                 PostProcessStory();
@@ -635,6 +636,128 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                 CurrentBattle.Player2  = Player;  
              
             }
+        }
+        public void TellTeams()
+        {
+            if (battleDetailToProcess == null) return;
+
+            CurrentBattle.AddStory("\n=== Teams Lineup ===");
+            FormatTeamLineup(battleDetailToProcess["team1"]);
+            FormatTeamLineup(battleDetailToProcess["team2"]);
+        }
+
+        private void FormatTeamLineup(JsonNode? teamNode)
+        {
+            if (teamNode == null) return;
+
+            // Extract player general info
+            string playerName = teamNode["player"]?.ToString() ?? "Unknown Player";
+            int rating = teamNode["rating"]?.GetValue<int>() ?? 0;
+            string splinterColor = teamNode["color"]?.ToString() ?? "Unknown";
+
+            CurrentBattle.AddStory($"\nPlayer: {playerName} (Rating: {rating}, Splinter: {splinterColor})");
+
+            // Extract Summoner details
+            JsonNode? summoner = teamNode["summoner"];
+            if (summoner != null)
+            {
+                string summonerUid = summoner["uid"]?.ToString() ?? "";
+                string summonerName = GetNameCard(summonerUid);
+                int level = summoner["level"]?.GetValue<int>() ?? 1;
+                string foilType = GetFoilLabel(summoner["foil"]?.GetValue<int>() ?? 0);
+
+                // Extract Summoner modifiers (stats & abilities)
+                List<string> modifiers = new List<string>();
+                if (summoner["state"]?["stats"] is JsonArray sumStats && sumStats.Count >= 6)
+                {
+                    int melee = sumStats[0]?.GetValue<int>() ?? 0;
+                    int ranged = sumStats[1]?.GetValue<int>() ?? 0;
+                    int magic = sumStats[2]?.GetValue<int>() ?? 0;
+                    int armor = sumStats[3]?.GetValue<int>() ?? 0;
+                    int health = sumStats[4]?.GetValue<int>() ?? 0;
+                    int speed = sumStats[5]?.GetValue<int>() ?? 0;
+
+                    if (melee != 0) modifiers.Add($"{(melee > 0 ? "+" : "")}{melee} Melee");
+                    if (ranged != 0) modifiers.Add($"{(ranged > 0 ? "+" : "")}{ranged} Ranged");
+                    if (magic != 0) modifiers.Add($"{(magic > 0 ? "+" : "")}{magic} Magic");
+                    if (armor != 0) modifiers.Add($"{(armor > 0 ? "+" : "")}{armor} Armor");
+                    if (health != 0) modifiers.Add($"{(health > 0 ? "+" : "")}{health} Health");
+                    if (speed != 0) modifiers.Add($"{(speed > 0 ? "+" : "")}{speed} Speed");
+                }
+
+                if (summoner["state"]?["abilities"] is JsonArray sumAbilities)
+                {
+                    foreach (JsonNode? ab in sumAbilities)
+                    {
+                        if (ab != null) modifiers.Add(ab.ToString());
+                    }
+                }
+
+                string modText = modifiers.Count > 0 ? $" | Modifiers: {string.Join(", ", modifiers)}" : "";
+                CurrentBattle.AddStory($"  Summoner: {summonerName} [Lvl {level}{foilType}]{modText}");
+            }
+
+            // Extract Monsters lineup
+            JsonArray? monsters = teamNode["monsters"]?.AsArray();
+            if (monsters != null && monsters.Count > 0)
+            {
+                CurrentBattle.AddStory("  Monsters:");
+                for (int i = 0; i < monsters.Count; i++)
+                {
+                    JsonNode? monster = monsters[i];
+                    if (monster == null) continue;
+
+                    string uid = monster["uid"]?.ToString() ?? "";
+                    string cardName = GetNameCard(uid);
+                    int level = monster["level"]?.GetValue<int>() ?? 1;
+                    string foilType = GetFoilLabel(monster["foil"]?.GetValue<int>() ?? 0);
+
+                    // Parse stats array: [melee, ranged, magic, armor, health, speed, mana]
+                    string statsText = "";
+                    if (monster["state"]?["stats"] is JsonArray stats && stats.Count >= 7)
+                    {
+                        int melee = stats[0]?.GetValue<int>() ?? 0;
+                        int ranged = stats[1]?.GetValue<int>() ?? 0;
+                        int magic = stats[2]?.GetValue<int>() ?? 0;
+                        int armor = stats[3]?.GetValue<int>() ?? 0;
+                        int health = stats[4]?.GetValue<int>() ?? 0;
+                        int speed = stats[5]?.GetValue<int>() ?? 0;
+                        int mana = stats[6]?.GetValue<int>() ?? 0;
+
+                        List<string> attacks = new List<string>();
+                        if (melee > 0) attacks.Add($"Melee: {melee}");
+                        if (ranged > 0) attacks.Add($"Ranged: {ranged}");
+                        if (magic > 0) attacks.Add($"Magic: {magic}");
+                        string attackDisplay = attacks.Count > 0 ? string.Join(", ", attacks) : "No Attack";
+
+                        statsText = $"Mana: {mana}, {attackDisplay}, Armor: {armor}, Health: {health}, Speed: {speed}";
+                    }
+
+                    // Extract monster abilities
+                    List<string> abilities = new List<string>();
+                    if (monster["abilities"] is JsonArray abilityArray)
+                    {
+                        foreach (JsonNode? ability in abilityArray)
+                        {
+                            if (ability != null) abilities.Add(ability.ToString());
+                        }
+                    }
+                    string abilitiesText = abilities.Count > 0 ? string.Join(", ", abilities) : "None";
+
+                    CurrentBattle.AddStory($"    {i + 1}. {cardName} [Lvl {level}{foilType}] - {statsText} | Abilities: {abilitiesText}");
+                }
+            }
+        }
+
+        private string GetFoilLabel(int foil)
+        {
+            // Convert Splinterlands foil integer into a readable label
+            return foil switch
+            {
+                1 => ", Gold Foil",
+                2 => ", Arcane Foil",
+                _ => ""
+            };
         }
 
 
