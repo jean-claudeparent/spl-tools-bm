@@ -180,7 +180,7 @@
                     if (battleToProcess == null) continue;
                     ExtractData(battleToProcess);
                 
-                if ((ExtractID.Length > 1) && (CurrentBattle.id.Contains (ExtractID ))) continue;
+                if ((ExtractID.Length > 1) && (!  CurrentBattle.id.Contains (ExtractID ))) continue;
                 
                 HeaderStory();
                 TellTeams();
@@ -226,10 +226,15 @@
 
 
             CurrentBattle.Winner = BattleNode["winner"].ToString();
+            CurrentBattle.Looser = BattleNode["loser"]?.ToString() ?? "";
+            CurrentBattle.TypeResult = BattleNode["type"]?.ToString() ?? ""; 
             CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
             CurrentBattle.Player1 = Player ;
+            if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
+                CurrentBattle.Player2 = CurrentBattle.Looser;
+            else;
             CurrentBattle.Player2 = Battle.TagPlayer2 ;
             if (CurrentBattle.Winner != CurrentBattle.Player1)
                 CurrentBattle.Player2 = CurrentBattle.Winner;

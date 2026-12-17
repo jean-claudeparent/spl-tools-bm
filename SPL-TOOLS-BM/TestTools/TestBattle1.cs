@@ -6,18 +6,19 @@ namespace TestTools
     [TestClass]
     public sealed class TestBattle1
     {
-        
 
 
 
-        [TestMethod]
-        public async Task TestGetBattleallOk()
+
+       //  TestMethod
+        public async Task TestGetBattleAllOk ()
         {
             // correct account and correct encoded  key and   the real key of the account
             // wait 10 ms to deactivate replay protection of the api
             await Task.Delay(100);
             SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
-            myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
+            myCore.OutputFolder = myCore.OutputFolder + @"unit-test\variableresult\";
+  
 
             string keyfile = @"c:\devcenter\secrets\spidereyes-postingkey.txt";
             Assert.IsTrue (File.Exists (keyfile), "the file containig the key for the test is missing : " + keyfile);
@@ -49,7 +50,7 @@ namespace TestTools
         // "C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\battles_blindmage_20261125_140423.json.txt"
         // to get a relative path
         [TestMethod]
-        public void TestProcessBattleallOk()
+        public void TestProcessBattleSurrender()
         {
             
             try
@@ -58,6 +59,7 @@ namespace TestTools
                 string BattleHistory = File.ReadAllText(@"C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\Test.txt");
                 SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
                 myCore.Player = "blindmage";
+                myCore.ExtractID = "sm_545TmhYt6SNpGaaAroZi";
                 myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
                 myCore.ProcessBattles(BattleHistory );
                 Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM);

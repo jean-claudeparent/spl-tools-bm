@@ -20,6 +20,8 @@ namespace SPL_TOOLS_BM
         public string StoryContent = "";
         public string Winner = "" ;
         public string DebugInfo = "";
+        public string TypeResult = "";
+        public string Looser = "";
 
         public void Death (string Target, string killedBy)
         {
