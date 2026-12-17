@@ -27,6 +27,7 @@
         public  string LogBM =   "";
         private  JsonNode? battleToProcess = null ;
         private  JsonNode? battleDetailToProcess = null;
+        public string ExtractID = "";
 
 
 
@@ -62,14 +63,30 @@
                     // 4. convert to hex lowercase (the format that splinterlands use)
                     string signatureHex = Convert.ToHexString(fullSig).ToLowerInvariant();
 
-                    // 5. Call the connection api for splinterlands
-                    string url = $"{SplinterlandsApiBase}/players/v2/login?name={Uri.EscapeDataString(hiveAccount)}&ts={timestamp}&sig={signatureHex}";
-                    HttpResponseMessage response = await _httpClient.GetAsync(url);
-                    response.EnsureSuccessStatusCode();
+                // 5. Call the connection API for Splinterlands using POST
+                string url = $"{SplinterlandsApiBase}/players/v2/login";
 
-                    string responseString = await response.Content.ReadAsStringAsync();
+                var payload = new
+                {
+                    name = hiveAccount,
+                    ts = timestamp,
+                    sig = signatureHex
+                };
 
-                    using (JsonDocument doc = JsonDocument.Parse(responseString))
+                string jsonPayload = JsonSerializer.Serialize(payload);
+                using var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await _httpClient.PostAsync(url, content);
+
+                // Optional: Read response before EnsureSuccessStatusCode to log exact API error messages if it fails
+                string responseString = await response.Content.ReadAsStringAsync();
+                if (!response.IsSuccessStatusCode)
+                {
+                    Logging($"s02 HTTP {(int)response.StatusCode} ({response.ReasonPhrase}): {responseString}");
+                    throw new Exception($"HTTP {(int)response.StatusCode} ({response.ReasonPhrase}) - {responseString}");
+                }
+
+                using (JsonDocument doc = JsonDocument.Parse(responseString))
                     {
                         if (doc.RootElement.TryGetProperty("token", out JsonElement tokenElement))
                         {
@@ -163,7 +180,7 @@
                     if (battleToProcess == null) continue;
                     ExtractData(battleToProcess);
                 
-                if (CurrentBattle.TypeBattle == "Nothing-Wild") continue;
+                if ((ExtractID.Length > 1) && (CurrentBattle.id.Contains (ExtractID ))) continue;
                 
                 HeaderStory();
                 TellTeams();

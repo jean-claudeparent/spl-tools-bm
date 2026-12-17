@@ -53,7 +53,7 @@ namespace TestTools
             }
             catch (Exception ex)
             {
-                Assert.Contains("Connection was successfull but the token has a problem", ex.Message);
+                Assert.Contains("Incorrect username / password combination.", ex.Message);
             }
 
 
