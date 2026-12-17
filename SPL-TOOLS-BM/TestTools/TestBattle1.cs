@@ -14,6 +14,8 @@ namespace TestTools
         public async Task TestGetBattleallOk()
         {
             // correct account and correct encoded  key and   the real key of the account
+            // wait 10 ms to deactivate replay protection of the api
+            await Task.Delay(100);
             SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
             myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
 
