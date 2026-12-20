@@ -16,7 +16,7 @@
         {
             private static readonly HttpClient _httpClient = new HttpClient();
             private const string SplinterlandsApiBase = "https://api2.splinterlands.com";
-        
+        private const string MatchSurrender = "Surrender";
         private Dictionary<int, string>? _cardNamesCache = null;
 
 
@@ -488,7 +488,8 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
-            if (CurrentBattle.TypeResult == "Surrender")
+
+            if (CurrentBattle.TypeResult == MatchSurrender)
                 CurrentBattle.AddStory(CurrentBattle.Looser + " has surrended to " + CurrentBattle.Winner  ); 
 
     }// end method
@@ -551,6 +552,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
         private void PostProcessStory()
         {
+            CurrentBattle.DebugStory(CurrentBattle.Player2); 
             if (CurrentBattle.Player2 == Battle.TagPlayer2)
                 CurrentBattle.Player2  = "Unknown entity";
             CurrentBattle.UpdateStory(Battle.TagPlayer2, CurrentBattle.Player2);
@@ -665,7 +667,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
         public void TellTeams()
         {
             if (battleDetailToProcess == null) return;
-
+            if (CurrentBattle.TypeResult == MatchSurrender) return; 
             CurrentBattle.AddStory("\n=== Teams Lineup ===");
             FormatTeamLineup(battleDetailToProcess["team1"]);
             FormatTeamLineup(battleDetailToProcess["team2"]);

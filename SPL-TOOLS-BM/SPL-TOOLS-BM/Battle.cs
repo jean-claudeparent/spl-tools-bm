@@ -43,8 +43,14 @@ namespace SPL_TOOLS_BM
         public void UpdateStory(string OldValue1 , string NewValue1)
         {
             StoryContent = StoryContent.Replace(OldValue1, NewValue1);
- 
         }
+
+        public void DebugStory(string Text)
+        {
+            StoryContent = StoryContent + "Debug: " +  Text + "\n";
+        }
+
+
 
     }  // end class  }  
 } // end namespace
