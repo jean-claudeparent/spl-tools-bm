@@ -488,7 +488,8 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
-            
+            if (CurrentBattle.TypeResult == "Surrender")
+                CurrentBattle.AddStory(CurrentBattle.Looser + " has surrended to " + CurrentBattle.Winner  ); 
 
     }// end method
     
