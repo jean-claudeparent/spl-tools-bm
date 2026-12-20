@@ -10,7 +10,7 @@ namespace TestTools
 
 
 
-       //  TestMethod
+        [TestMethod]
         public async Task TestGetBattleAllOk ()
         {
             // correct account and correct encoded  key and   the real key of the account

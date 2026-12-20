@@ -226,16 +226,11 @@
 
 
             CurrentBattle.Winner = BattleNode["winner"].ToString();
-            CurrentBattle.Looser = BattleNode["loser"]?.ToString() ?? "";
-            CurrentBattle.TypeResult = BattleNode["type"]?.ToString() ?? ""; 
+             
             CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
             CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
-            CurrentBattle.Player1 = Player ;
-            if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
-                CurrentBattle.Player2 = CurrentBattle.Looser;
-            else;
-            CurrentBattle.Player2 = Battle.TagPlayer2 ;
+            CurrentBattle.Player1 = Player;
             if (CurrentBattle.Winner != CurrentBattle.Player1)
                 CurrentBattle.Player2 = CurrentBattle.Winner;
             ExtractDetail(BattleNode );
@@ -493,7 +488,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
-
+            
 
     }// end method
     
@@ -569,11 +564,18 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             {
                 throw new Exception("s04 there is not details for the battle");
                          }
-            else
-            {
+            
                 battleDetailToProcess = JsonNode.Parse(detailString);
-            }
+            CurrentBattle.Looser = battleDetailToProcess["loser"]?.ToString() ?? "";
+            CurrentBattle.TypeResult = battleDetailToProcess["type"]?.ToString() ?? "";
+            if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
+                CurrentBattle.Player2 = CurrentBattle.Looser;
+            else;
+            CurrentBattle.Player2 = Battle.TagPlayer2;
+
         } // end method
+
+
         public async Task LoadCardDetailsAsync()
         {
             if (_cardNamesCache != null) return; // Déjà chargé
