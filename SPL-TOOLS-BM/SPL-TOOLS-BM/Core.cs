@@ -184,7 +184,7 @@
                 
                 HeaderStory();
                 TellTeams();
-                TellStory(battleToProcess);
+                TellStory();
                 FooterStory();
                 PostProcessStory();
 
@@ -239,10 +239,10 @@
                 + CurrentBattle.id +   ".story.txt"  ;
     } //  end method
 
-        public void TellStory(JsonNode BattleNode)
+        public void TellStory()
         {
             if (battleDetailToProcess == null) return;
-
+            if (CurrentBattle.TypeResult == MatchSurrender) return ;
             JsonArray? rounds = battleDetailToProcess["rounds"]?.AsArray();
             if (rounds == null) return;
 
