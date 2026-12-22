@@ -28,8 +28,7 @@
         private  JsonNode? battleToProcess = null ;
         private  JsonNode? battleDetailToProcess = null;
         public string ExtractID = "";
-
-
+       
 
 
         public async Task<string> GetTokenAsync(string hiveAccount, string postingKey)
@@ -176,9 +175,15 @@
                 for (int i = 0; i < battles.Count; i++)
                 {
                     CurrentBattle = new Battle() ;
-                    battleToProcess = battles[i];
+                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1
+                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser);
+
+                battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
-                    ExtractData(battleToProcess);
+                    ExtractData();
+                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1 
+                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser     ); 
+            
                 
                 if ((ExtractID.Length > 1) && (!  CurrentBattle.id.Contains (ExtractID ))) continue;
                 
@@ -186,6 +191,9 @@
                 TellTeams();
                 TellStory();
                 FooterStory();
+                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1
+                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser);
+
                 PostProcessStory();
 
 
@@ -203,11 +211,11 @@
             } // end method
 
 
-            public void ExtractData(JsonNode BattleNode)
+            public void ExtractData()
             {
 
-            string Matchtype = BattleNode["match_type"].ToString ()   ;
-                                    string Leaderboard = BattleNode["leaderboard"].ToString () ;
+            string Matchtype = battleToProcess["match_type"].ToString ()   ;
+                                    string Leaderboard = battleToProcess["leaderboard"].ToString () ;
 
 
                                    switch (Matchtype)
@@ -225,16 +233,16 @@
             } // end switch
 
 
-            CurrentBattle.Winner = BattleNode["winner"].ToString();
+            CurrentBattle.Winner = battleToProcess["winner"].ToString();
              
-            CurrentBattle.id = BattleNode["battle_queue_id_1"].ToString();
-            CurrentBattle.DateBattle  = BattleNode["created_date"]!.GetValue<DateTime>().ToLocalTime();
+            CurrentBattle.id = battleToProcess["battle_queue_id_1"].ToString();
+            CurrentBattle.DateBattle  = battleToProcess["created_date"]!.GetValue<DateTime>().ToLocalTime();
 
             CurrentBattle.Player1 = Player;
             if (CurrentBattle.Winner != CurrentBattle.Player1)
                 CurrentBattle.Player2 = CurrentBattle.Winner;
-            ExtractDetail(BattleNode );
-            // keep the construction of the filename last in the method
+            ExtractDetail( );
+//             keep the construction of the filename last in the method
             CurrentBattle.FileName = Player + " " + CurrentBattle.TypeBattle + " " + CurrentBattle.DateBattle.ToString("yyyy-MM-dd HH-mm-ss ")
                 + CurrentBattle.id +   ".story.txt"  ;
     } //  end method
@@ -552,16 +560,17 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
         private void PostProcessStory()
         {
-            CurrentBattle.DebugStory(CurrentBattle.Player2); 
+            CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1 
+                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser     ); 
             if (CurrentBattle.Player2 == Battle.TagPlayer2)
                 CurrentBattle.Player2  = "Unknown entity";
             CurrentBattle.UpdateStory(Battle.TagPlayer2, CurrentBattle.Player2);
         }
 
-        private void ExtractDetail(JsonNode BattleNode)
+        private void ExtractDetail()
         {
             // extract battle detail to battleDetailToProcess
-            string detailString = BattleNode["details"].ToString();
+            string detailString = battleToProcess["details"].ToString();
 
             if (string.IsNullOrEmpty(detailString))
             {
