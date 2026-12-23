@@ -181,7 +181,7 @@
                 battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
                     ExtractData();
-                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1 
+                CurrentBattle.DebugStory("after extract p1,p2,w l" + CurrentBattle.Player1 
                 + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser     ); 
             
                 
@@ -569,21 +569,32 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
         private void ExtractDetail()
         {
+            CurrentBattle.DebugStory("before extract data p1:" 
+                + CurrentBattle.Player1  + "P2:"  + CurrentBattle.Player2 
+                + "w:" + CurrentBattle.Winner  + "l:" + CurrentBattle.Looser   );  
             // extract battle detail to battleDetailToProcess
             string detailString = battleToProcess["details"].ToString();
 
             if (string.IsNullOrEmpty(detailString))
             {
-                throw new Exception("s04 there is not details for the battle");
+                throw new Exception("s04 there is no details for the battle");
                          }
             
                 battleDetailToProcess = JsonNode.Parse(detailString);
             CurrentBattle.Looser = battleDetailToProcess["loser"]?.ToString() ?? "";
             CurrentBattle.TypeResult = battleDetailToProcess["type"]?.ToString() ?? "";
             if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
-                CurrentBattle.Player2 = CurrentBattle.Looser;
-            else;
+            {
+                CurrentBattle.DebugStory("in if" + CurrentBattle.Player2  ); 
+            CurrentBattle.Player2 = CurrentBattle.Looser;
+                CurrentBattle.DebugStory("fin if " + CurrentBattle.Player2  ); 
+            }
+            else
+            {
+                CurrentBattle.DebugStory("in else " + CurrentBattle.Player2  ); 
             CurrentBattle.Player2 = Battle.TagPlayer2;
+            }
+            CurrentBattle.DebugStory("there:end of extract data " + CurrentBattle.Player2    ); 
 
         } // end method
 
