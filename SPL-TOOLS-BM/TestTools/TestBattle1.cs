@@ -67,7 +67,9 @@ namespace TestTools
                     File.Delete (Filename);
                 myCore.ProcessBattles(BattleHistory );
                 Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM);
+                String Result = File.ReadAllText(Filename );
 
+                Assert.Contains("This is the story of the battle between blindmage and olygator.", Result ); 
             }
             catch (Exception ex)
             {
