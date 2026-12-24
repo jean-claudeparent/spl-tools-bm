@@ -175,14 +175,12 @@
                 for (int i = 0; i < battles.Count; i++)
                 {
                     CurrentBattle = new Battle() ;
-                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1
-                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser);
+                
 
                 battleToProcess = battles[i];
                     if (battleToProcess == null) continue;
                     ExtractData();
-                CurrentBattle.DebugStory("after extract p1,p2,w l" + CurrentBattle.Player1 
-                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser     ); 
+                 
             
                 
                 if ((ExtractID.Length > 1) && (!  CurrentBattle.id.Contains (ExtractID ))) continue;
@@ -191,8 +189,7 @@
                 TellTeams();
                 TellStory();
                 FooterStory();
-                CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1
-                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser);
+                
 
                 PostProcessStory();
 
@@ -536,7 +533,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
         public string TypeTourniment(string Leaderboard, string theTourniment)
         {
 
-            if (Leaderboard == "3")
+            if ((Leaderboard == "3") || (Leaderboard == "4"))
             {
                 return "Guild Browl";
             }
@@ -560,8 +557,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
         private void PostProcessStory()
         {
-            CurrentBattle.DebugStory("p1,p2,w l" + CurrentBattle.Player1 
-                + CurrentBattle.Player2 + CurrentBattle.Winner + CurrentBattle.Looser     ); 
+             
             if (CurrentBattle.Player2 == Battle.TagPlayer2)
                 CurrentBattle.Player2  = "Unknown entity";
             CurrentBattle.UpdateStory(Battle.TagPlayer2, CurrentBattle.Player2);
@@ -569,9 +565,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
         private void ExtractDetail()
         {
-            CurrentBattle.DebugStory("before extract data p1:" 
-                + CurrentBattle.Player1  + "P2:"  + CurrentBattle.Player2 
-                + "w:" + CurrentBattle.Winner  + "l:" + CurrentBattle.Looser   );  
+              
             // extract battle detail to battleDetailToProcess
             string detailString = battleToProcess["details"].ToString();
 
@@ -585,7 +579,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             CurrentBattle.TypeResult = battleDetailToProcess["type"]?.ToString() ?? "";
             if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
             {
-                CurrentBattle.DebugStory("in if" + CurrentBattle.Player2  ); 
+                 
             CurrentBattle.Player2 = CurrentBattle.Looser;
                 CurrentBattle.DebugStory("fin if " + CurrentBattle.Player2  ); 
             }
