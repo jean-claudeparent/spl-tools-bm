@@ -489,7 +489,8 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
         public  void HeaderStory()
         {
             CurrentBattle.AddStory("This is the story of the battle between " + CurrentBattle.Player1 + " and " + CurrentBattle.Player2 + ".");
-            CurrentBattle.AddStory("The battle was faught on "
+            CurrentBattle.AddStory("The "+ CurrentBattle.TypeBattle.ToLower()   
+                + " battle was faught on "
                 + CurrentBattle.DateBattle.ToString("yyyy-MM-dd 'at' HH:mm:ss")  
                 + ".");
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
@@ -535,7 +536,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
 
             if ((Leaderboard == "3") || (Leaderboard == "4"))
             {
-                return "Guild Browl";
+                return "Guild Brawl";
             }
             else
             {

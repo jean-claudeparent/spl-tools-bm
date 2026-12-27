@@ -62,7 +62,7 @@ namespace TestTools
                 myCore.Player = "blindmage";
                 myCore.ExtractID = "sm_545TmhYt6SNpGaaAroZi";
                 myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
-                string Filename = myCore.OutputFolder  + @"blindmage Guild Browl 2026-12-09 00-50-15 sm_545TmhYt6SNpGaaAroZi.story.txt";
+                string Filename = myCore.OutputFolder  + @"blindmage Guild Brawl 2026-12-09 00-50-15 sm_545TmhYt6SNpGaaAroZi.story.txt";
                 if (File.Exists (Filename ))
                     File.Delete (Filename);
                 myCore.ProcessBattles(BattleHistory );
