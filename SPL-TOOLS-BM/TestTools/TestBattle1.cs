@@ -69,7 +69,12 @@ namespace TestTools
                 Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM);
                 String Result = File.ReadAllText(Filename );
 
-                Assert.Contains("This is the story of the battle between blindmage and olygator.", Result ); 
+                Assert.Contains("This is the story of the battle between blindmage and olygator.", Result );
+                Assert.Contains("The guild brawl battle was faught on 2026-12-09 at 00:50:15.", Result);
+                Assert.Contains("blindmage won the battle.", Result);
+                Assert.Contains("olygator has surrended to blindmage.", Result);
+                Assert.Contains("To replay the battle use this url : https://splinterlands.com/battle/sm_545TmhYt6SNpGaaAroZi.", Result);
+
             }
             catch (Exception ex)
             {

@@ -496,7 +496,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
 
             if (CurrentBattle.TypeResult == MatchSurrender)
-                CurrentBattle.AddStory(CurrentBattle.Looser + " has surrended to " + CurrentBattle.Winner  ); 
+                CurrentBattle.AddStory(CurrentBattle.Looser + " has surrended to " + CurrentBattle.Winner + "."  ); 
 
     }// end method
     
@@ -582,14 +582,14 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             {
                  
             CurrentBattle.Player2 = CurrentBattle.Looser;
-                CurrentBattle.DebugStory("fin if " + CurrentBattle.Player2  ); 
+                 
             }
             else
             {
-                CurrentBattle.DebugStory("in else " + CurrentBattle.Player2  ); 
+                 
             CurrentBattle.Player2 = Battle.TagPlayer2;
             }
-            CurrentBattle.DebugStory("there:end of extract data " + CurrentBattle.Player2    ); 
+             
 
         } // end method
 
