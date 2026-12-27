@@ -50,7 +50,7 @@ namespace TestTools
         // "C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\battles_blindmage_20261125_140423.json.txt"
         // to get a relative path
         [TestMethod]
-        public void TestProcessBattleSurrender()
+        public void TestProcessBattleSurrenderWin()
         {
             
             

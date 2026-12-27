@@ -496,7 +496,7 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
             CurrentBattle.AddStory(CurrentBattle.Winner  + " won the battle." );
 
             if (CurrentBattle.TypeResult == MatchSurrender)
-                CurrentBattle.AddStory(CurrentBattle.Looser + " has surrended to " + CurrentBattle.Winner + "."  ); 
+                CurrentBattle.AddStory(CurrentBattle.Loser + " has surrended to " + CurrentBattle.Winner + "."  ); 
 
     }// end method
     
@@ -576,12 +576,12 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                          }
             
                 battleDetailToProcess = JsonNode.Parse(detailString);
-            CurrentBattle.Looser = battleDetailToProcess["loser"]?.ToString() ?? "";
+            CurrentBattle.Loser = battleDetailToProcess["loser"]?.ToString() ?? "";
             CurrentBattle.TypeResult = battleDetailToProcess["type"]?.ToString() ?? "";
-            if ((CurrentBattle.Looser != "") && (CurrentBattle.Looser != CurrentBattle.Player1))
+            if ((CurrentBattle.Loser != "") && (CurrentBattle.Loser != CurrentBattle.Player1))
             {
                  
-            CurrentBattle.Player2 = CurrentBattle.Looser;
+            CurrentBattle.Player2 = CurrentBattle.Loser;
                  
             }
             else

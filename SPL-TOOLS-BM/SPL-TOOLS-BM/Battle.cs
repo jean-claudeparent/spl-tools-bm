@@ -21,7 +21,7 @@ namespace SPL_TOOLS_BM
         public string Winner = "" ;
         public string DebugInfo = "";
         public string TypeResult = "";
-        public string Looser = "";
+        public string Loser = "";
 
         public void Death (string Target, string killedBy)
         {
