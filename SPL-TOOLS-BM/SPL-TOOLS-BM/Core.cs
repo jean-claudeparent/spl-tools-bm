@@ -28,6 +28,9 @@
         private  JsonNode? battleToProcess = null ;
         private  JsonNode? battleDetailToProcess = null;
         public string ExtractID = "";
+        private int Extracted = 0;
+        private int NotExtracted = 0;
+        private int TotalBattle = 0;
        
 
 
@@ -170,7 +173,8 @@
 
                 JsonNode root = JsonNode.Parse(BattleHistory)!;
                 JsonArray battles = root["battles"]!.AsArray();
-            Logging("Number of battles from splinterlands: " + battles.Count.ToString ());
+            TotalBattle = battles.Count;
+            Logging("Number of battles from splinterlands: " + TotalBattle.ToString ());
 
                 for (int i = 0; i < battles.Count; i++)
                 {
@@ -178,13 +182,23 @@
                 
 
                 battleToProcess = battles[i];
-                    if (battleToProcess == null) continue;
-                    ExtractData();
+                    if (battleToProcess == null)
+                {
+                    Logging("Battle is null");
+                continue;
+                }
+                ExtractData();
                  
             
                 
-                if ((ExtractID.Length > 1) && (!  CurrentBattle.id.Contains (ExtractID ))) continue;
-                
+                if ((ExtractID.Length > 1) && (!  CurrentBattle.id.Contains (ExtractID )))
+                {
+                    NotExtracted = NotExtracted + 1;
+                    Logging("Battle not extracted " +CurrentBattle.id   );
+                continue;
+                }
+                Extracted = Extracted + 1;
+                Logging("Battle extracted : " + CurrentBattle.id   );
                 HeaderStory();
                 TellTeams();
                 TellStory();
@@ -197,6 +211,7 @@
 
                     WriteStory( CurrentBattle.FileName ,CurrentBattle.StoryContent   );
                 }  // end for
+            Logging(Extracted.ToString() + " battle extracted, " + NotExtracted.ToString () + " not extracted"    );
             } // end method
 
             public void WriteStory(string FileName , string StoryContent)
@@ -578,16 +593,21 @@ string monsterName = $"{GetPlayerFromUid(rawMonster)}'s {GetNameCard(rawMonster)
                 battleDetailToProcess = JsonNode.Parse(detailString);
             CurrentBattle.Loser = battleDetailToProcess["loser"]?.ToString() ?? "";
             CurrentBattle.TypeResult = battleDetailToProcess["type"]?.ToString() ?? "";
+
+             
+
             if ((CurrentBattle.Loser != "") && (CurrentBattle.Loser != CurrentBattle.Player1))
             {
-                 
-            CurrentBattle.Player2 = CurrentBattle.Loser;
-                 
-            }
-            else
+                             CurrentBattle.Player2 = CurrentBattle.Loser;
+                             }
+            if ((CurrentBattle.Player2  == Battle.TagPlayer2  ) && (CurrentBattle.Winner  != CurrentBattle.Player1))
             {
-                 
-            CurrentBattle.Player2 = Battle.TagPlayer2;
+                CurrentBattle.Player2 = CurrentBattle.Winner ;
+            }
+
+            if (CurrentBattle.Player2  == "" )
+            {
+                             CurrentBattle.Player2 = Battle.TagPlayer2;
             }
              
 

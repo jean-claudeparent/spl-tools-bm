@@ -86,32 +86,35 @@ namespace TestTools
     [TestMethod]
         public void TestProcessBattleSurrenderLose()
         {
-
+            SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
 
             try
             {
 
-                string BattleHistory = File.ReadAllText(@"C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\Test001.txt");
-                SPL_TOOLS_BM.Core myCore = new SPL_TOOLS_BM.Core();
+                string BattleHistory = File.ReadAllText(@"C:\devcenter\source\spl-tools-bm\SPL-TOOLS-BM\specs\Test002.txt");
+                
                 myCore.Player = "blindmage";
                 myCore.ExtractID = "sm_111TmhYt6SNpGaaAroZi";
                 myCore.OutputFolder = myCore.OutputFolder + @"unit-test\";
-                string Filename = myCore.OutputFolder + @"blindmage Guild Brawl 2026-12-09 00-50-15 sm_545TmhYt6SNpGaaAroZi.story.txt";
+                string Filename = myCore.OutputFolder + @"blindmage Guild Brawl 2026-12-09 00-50-15 sm_111TmhYt6SNpGaaAroZi.story.txt";
                 if (File.Exists(Filename))
                     File.Delete(Filename);
                 myCore.ProcessBattles(BattleHistory);
+
+                Assert.IsGreaterThan(25, myCore.LogBM.Length   ); 
                 Assert.IsFalse(myCore.LogBM.Contains("Unprocessable"), myCore.LogBM);
                 String Result = File.ReadAllText(Filename);
-
-                Assert.Contains("This is the story of the battle between blindmage and olygator.", Result);
-                Assert.Contains("The guild brawl battle was faught on 2026-12-09 at 00:50:15.", Result);
-                Assert.Contains("blindmage won the battle.", Result);
-                Assert.Contains("olygator has surrended to blindmage.", Result);
-                Assert.Contains("To replay the battle use this url : https://splinterlands.com/battle/sm_545TmhYt6SNpGaaAroZi.", Result);
+                 
+                Assert.Contains("This is the story of the battle between blindmage and spidereyes.", Result);
+                Assert.Contains("The guild brawl battle was faught on 2026-12-09 at 00:50:15.", Result);//
+                Assert.Contains("spidereyes won the battle.", Result);
+                Assert.Contains("blindmage has surrended to spidereyes.", Result);
+                Assert.Contains("To replay the battle use this url : https://splinterlands.com/battle/sm_111TmhYt6SNpGaaAroZi.", Result);
 
             }
             catch (Exception ex)
             {
+                
                 Assert.Fail(ex.ToString());
             }
         } // method
